@@ -1,7 +1,7 @@
 import useMotion from './useMotion.js'
 
 export default function CoolingFan({ x, y, visual }) {
-  const rotor = useMotion({ kind: 'rotate', moving: visual.fanMoving, reset: visual.reset, duration: 900 })
+  const rotor = useMotion({ kind: 'rotate', moving: visual.fanMoving, rate: visual.fanRate, reset: visual.reset, duration: 900 })
   return (
     <g transform={`translate(${x} ${y})`} className="machine-part" data-part="fan">
       <rect x="-29" y="-29" width="58" height="58" rx="8" />

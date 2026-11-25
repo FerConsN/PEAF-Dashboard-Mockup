@@ -10,7 +10,7 @@ export default function TakeUpSpool({ visual, speed }) {
       </g></g>
       <path className="machine-outline" d="M697 235v14h51" />
       <rect x="741" y="230" width="34" height="31" rx="4" /><path d="M748 238h20M748 244h20M748 250h20" />
-      <text className="machine-label" x="652" y="281">DC motor · {speed} RPM setting</text>
+      <text className="machine-label" x="652" y="281">DC motor · {speed.toFixed(1)} rpm</text>
     </g>
   )
 }

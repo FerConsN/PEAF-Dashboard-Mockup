@@ -10,7 +10,7 @@
 body { margin: 0; min-width: 320px; }
 button, input { font: inherit; }
 button { cursor: pointer; }
-button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #4979c7; outline-offset: 4px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #4979c7; outline-offset: 4px; }
 a { color: inherit; }
 h1, h2, h3, p { margin: 0; }
 .app-header { height: 82px; padding: 0 5%; display: flex; align-items: center; justify-content: space-between; background: #fff; border-bottom: 1px solid #e3e8e7; }
@@ -31,7 +31,7 @@ h1 { font-size: clamp(26px, 3vw, 36px); font-weight: 600; letter-spacing: -1.4px
 .demo-banner { display: flex; align-items: center; gap: 14px; padding: 15px 18px; border: 1px solid #dce5de; border-radius: 8px; background: #edf2ed; margin-bottom: 26px; font-size: 12px; color: #526655; }
 .demo-label { font-size: 9px; font-weight: 750; letter-spacing: 1px; color: #42604b; }
 .version-label { margin-left: auto; font-size: 11px; }
-.dashboard-grid { display: grid; grid-template-areas: "process controls" "sensors controls" "diameter controls"; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; align-items: stretch; }
+.dashboard-grid { display: grid; grid-template-areas: "process controls" "sensors controls" "diameter controls" "trends trends"; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; align-items: stretch; }
 .panel { padding: 26px; border: 1px solid #e0e6e3; border-radius: 12px; background: #fff; min-width: 0; }
 .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 24px; }
 .panel-heading .eyebrow { font-size: 9px; margin-bottom: 7px; }
@@ -56,27 +56,31 @@ input[type="range"] { width: 100%; accent-color: #225f4c; height: 5px; cursor: p
 .button-secondary { border: 1px solid #dfe5e1; background: #fff; color: #53655b; }
 .button-secondary:hover { background: #f0f4f1; }
 .help-text { font-size: 10px; line-height: 1.6; color: #65736d; margin-top: 15px; }
-.sensor-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 32px; }
+.sensor-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 32px; }
 .sensor-card { background: #f7f9f7; border: 1px solid #eaf0e9; border-radius: 8px; padding: 18px 14px; }
 .sensor-card > p { font-size: 10px; color: #65736d; }
 .sensor-value { margin: 18px 0; font-size: 29px; font-weight: 550; letter-spacing: -1px; white-space: nowrap; }
 .sensor-value span { font-size: 11px; margin-left: 5px; color: #65736d; letter-spacing: 0; font-weight: 400; }
 .sensor-detail { font-size: 9px; color: #65736d; }
 .diameter-summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.diameter-value { font-size: 30px; letter-spacing: -1px; font-weight: 550; }
+.diameter-value { color: #175c49; font-size: 30px; letter-spacing: -1px; font-weight: 550; }
 .diameter-value span { font-size: 12px; color: #65736d; }
 .diameter-summary p { font-size: 10px; color: #65736d; text-align: right; }
 .diameter-observation { margin-top: 18px; }
 .diameter-grid { fill: none; stroke: #e2eae4; stroke-width: .5; }
 .diameter-center-guide { stroke: #c9d8cc; stroke-opacity: .7; stroke-width: .55; }
-.diameter-fiber-stroke { stroke: #52665a; stroke-width: .9; }
-.diameter-scan-tick { stroke: #708477; stroke-opacity: .38; stroke-width: .7; }
-.diameter-measurement { fill: none; stroke: #34795d; stroke-width: 1; }
+.diameter-time-guide { stroke: #c9d8cc; stroke-width: .65; stroke-dasharray: 3 4; }
+.diameter-time-axis { display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 5% 0; color: #65736d; font-size: 11px; font-variant-numeric: tabular-nums; }
+.diameter-time-axis span:nth-child(2) { text-align: center; }
+.diameter-time-axis span:last-child { text-align: right; }
+.diameter-fiber-stroke { stroke-linecap: round; }
+.diameter-fiber-history { stroke: #527561; stroke-opacity: .48; stroke-width: 1.1; }
+.diameter-fiber-current { stroke: #22735a; stroke-width: 2.8; vector-effect: non-scaling-stroke; }
 .app-footer { display: flex; justify-content: space-between; gap: 16px; font-size: 10px; color: #65736d; padding-top: 26px; }
 .skip-link { position: absolute; left: 10px; top: -100px; padding: 12px; background: white; z-index: 2; }
 .skip-link:focus { top: 10px; }
 @media (max-width: 1000px) {
-  .dashboard-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "process" "controls" "sensors" "diameter"; gap: 18px; }
+  .dashboard-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "process" "controls" "sensors" "diameter" "trends"; gap: 18px; }
   .panel { padding: 20px; }
   .sensor-grid { grid-template-columns: 1fr; margin-top: 20px; }
   .sensor-card { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 16px 12px; }
@@ -101,6 +105,7 @@ input[type="range"] { width: 100%; accent-color: #225f4c; height: 5px; cursor: p
 .panel:has(#controls-title) { grid-area: controls; }
 .panel:has(#sensors-title) { grid-area: sensors; }
 .panel:has(#diameter-title) { grid-area: diameter; }
+.panel:has(#trends-title) { grid-area: trends; }
 .stage-state { display: inline-block; margin-top: 12px; padding: 3px 6px; border-radius: 4px; font-size: 9px; color: #65736d; background: #f3f6f3; }
 .stage-enabled .stage-state { background: #e2f0e6; color: #175c49; }
 .device-control { border-top: 1px solid #edf0ed; padding: 20px 0; }
@@ -120,7 +125,34 @@ input[type="range"] { width: 100%; accent-color: #225f4c; height: 5px; cursor: p
 .simulation-actions button:disabled { opacity: .45; cursor: default; }
 .simulation-clock { color: #65736d; font-size: 11px; margin-left: auto; font-variant-numeric: tabular-nums; }
 .simulation-message { color: #52665a; font-size: 11px; line-height: 1.6; margin-top: 12px; }
+.simulation-option { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-size: 11px; color: #53655b; }
+.simulation-option select, .simulation-option input, .fault-field input { font: inherit; padding: 7px; border: 1px solid #dce3e0; border-radius: 5px; color: #202e2c; background: #fff; }
+.simulation-option input { width: 86px; }
 @media (max-width: 550px) { .simulation-clock { width: 100%; margin: 4px 0 0; } }
+
+.fault-controls { margin-top: 22px; padding-top: 17px; border-top: 1px solid #edf0ed; }
+.fault-controls summary { cursor: pointer; font-size: 12px; font-weight: 650; }
+.fault-row { min-width: 0; margin: 16px 0 0; border: 1px solid #e4e9e6; border-radius: 7px; padding: 9px 10px 12px; }
+.fault-row legend { padding: 0 4px; font-size: 11px; font-weight: 600; }
+.fault-toggle { display: flex; align-items: center; gap: 5px; font-size: 11px; }
+.fault-toggle input { accent-color: #225f4c; }
+.fault-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 9px; }
+.fault-field { display: grid; gap: 4px; font-size: 10px; color: #52665a; }
+.fault-field input { width: 100%; font-size: 12px; }
+.active-fault { margin-left: 8px; color: #8c4a26; }
+.fault-events { padding-left: 17px; font-size: 11px; line-height: 1.7; color: #52665a; }
+
+.trend-grid-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 305px), 1fr)); gap: 12px; }
+.signal-plot { min-width: 0; margin: 0; padding: 12px; border: 1px solid #e1e9e2; border-radius: 7px; background: #f3f7f3; }
+.signal-plot figcaption { display: flex; justify-content: space-between; gap: 8px; color: #476553; font-size: 12px; }
+.signal-plot svg { display: block; width: 100%; margin-top: 7px; }
+.signal-plot svg text { fill: #52665a; font-size: 10px; }
+.trend-grid { fill: none; stroke: #d5e1d7; }
+.trend-trace { fill: none; stroke: #225f4c; stroke-width: 1.5; stroke-linecap: round; }
+.trend-secondary { stroke: #94713b; stroke-dasharray: 4 3; }
+.trend-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 10px; color: #52665a; }
+.trend-legend span::before { display: inline-block; width: 12px; margin: 0 4px 3px 0; content: ''; border-top: 2px solid #225f4c; }
+.trend-legend span + span::before { border-top: 2px dashed #94713b; }
 
 /* SVG machine illustration: geometry is schematic, never a physical model. */
 .machine-canvas { overflow-x: auto; border: 1px solid #e5ece6; border-radius: 8px; background: #f8faf8; }

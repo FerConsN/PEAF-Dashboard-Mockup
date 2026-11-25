@@ -8,6 +8,7 @@ export default function HotEnd({ visual, temperature, setpoint, heaterOn }) {
       <path className="machine-outline" d="M273 106V86h35" />
       <text className="machine-label" x="222" y="70">Temperature sensor</text>
       <text className="machine-value" x="222" y="203">{temperature.toFixed(1)} °C</text>
+      <text className="machine-label" x="304" y="203">actual</text>
       <rect className="heat-meter-track" x="222" y="213" width="90" height="5" rx="2" />
       <rect className="heat-meter" x="222" y="213" width={visual.heatPercent * 0.9} height="5" rx="2" fill={visual.heatColor} />
       <text className="machine-label" x="222" y="240">{heaterOn ? `Set ${setpoint} °C` : 'Heater OFF'}</text>

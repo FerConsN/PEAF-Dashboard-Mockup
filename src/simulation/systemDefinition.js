@@ -1,19 +1,21 @@
-// AlFrEDo interface definitions. Speeds are settings, not measured motion.
+import { config } from './config.js'
+
 export const defaultSettings = {
   extruderOn: false,
-  extruderSpeed: 30,
+  feedRPM: config.setpoints.feedRPM,
   heaterOn: false,
-  temperature: 185,
+  temperature: config.setpoints.temperature,
   fanOn: false,
+  fanPercent: config.setpoints.fanDuty * 100,
   spoolOn: false,
-  spoolSpeed: 30,
+  spoolSpeed: config.setpoints.spoolSpeed,
 }
 
 export const deviceControls = [
-  { id: 'extruder', name: 'Extruder', enabledKey: 'extruderOn', description: 'Motorized solid-stick feed', settingKey: 'extruderSpeed', settingLabel: 'Extruder speed', min: 10, max: 100, unit: '', hint: 'Speed setting · units unspecified' },
+  { id: 'extruder', name: 'Extruder', enabledKey: 'extruderOn', description: 'Motorized solid-stick feed', settingKey: 'feedRPM', settingLabel: 'Feed speed command', min: 0, max: 1, step: 0.01, unit: 'rpm' },
   { id: 'heater', name: 'Heater', enabledKey: 'heaterOn', description: 'Hot-end heater', settingKey: 'temperature', settingLabel: 'Temperature setpoint', min: 0, max: 300, unit: '°C' },
-  { id: 'fan', name: 'Fan', enabledKey: 'fanOn', description: 'Air cooling for the extruded fiber' },
-  { id: 'spool', name: 'DC spool motor', enabledKey: 'spoolOn', description: 'Take-up spool drive', settingKey: 'spoolSpeed', settingLabel: 'Spool motor speed', min: 0, max: 100, unit: 'RPM', hint: 'Nominal RPM setting · not a measured speed' },
+  { id: 'fan', name: 'Fan', enabledKey: 'fanOn', description: 'Air cooling for the extruded fiber', settingKey: 'fanPercent', settingLabel: 'Fan duty command', min: 0, max: 100, unit: '%' },
+  { id: 'spool', name: 'DC spool motor', enabledKey: 'spoolOn', description: 'Take-up spool drive', settingKey: 'spoolSpeed', settingLabel: 'Spool speed setpoint', min: 0, max: 100, unit: 'rpm', hint: 'Healthy modeled speed at full duty is 59.9 rpm.' },
 ]
 
 export const processStages = [

@@ -15,7 +15,7 @@ export default function DeviceControl({ device, settings, onSettingChange }) {
             <label htmlFor={`${device.id}-setting`}>{device.settingLabel}</label>
             <output htmlFor={`${device.id}-setting`}>{settings[device.settingKey]}{device.unit && ` ${device.unit}`}</output>
           </div>
-          <input id={`${device.id}-setting`} type="range" min={device.min} max={device.max} step="1" value={settings[device.settingKey]} onChange={(event) => onSettingChange(device.settingKey, Number(event.target.value))} />
+          <input id={`${device.id}-setting`} type="range" min={device.min} max={device.max} step={device.step ?? 1} value={settings[device.settingKey]} onChange={(event) => onSettingChange(device.settingKey, Number(event.target.value))} />
           <div className="range-labels"><span>{device.min}{device.unit && ` ${device.unit}`}</span><span>{device.max}{device.unit && ` ${device.unit}`}</span></div>
           {device.hint && <p className="setting-hint">{device.hint}</p>}
         </div>

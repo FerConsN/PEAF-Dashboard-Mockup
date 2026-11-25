@@ -1,56 +1,60 @@
 import { useId } from 'react'
 import Panel from './Panel.jsx'
-import { MAX_SAMPLES, TICK_MS } from '../simulation/engine.js'
 
-const center = 250
-const pixelsPerMm = 30
-const scanRows = [19, 35, 51, 67, 83, 99, 115, 131]
-const latestRow = 137
-const rowSpacing = (latestRow - 12) / (MAX_SAMPLES - 1)
+const left = 25
+const right = 475
+const centerY = 80
+const maxLineHeight = 132
+const preferredUnitsPerMm = 660
+const seconds = new Intl.NumberFormat('en', { maximumFractionDigits: 2, useGrouping: false })
 
-export default function DiameterMonitor({ diameter, samples, extruding }) {
+export default function DiameterMonitor({ samples, elapsed, sampling }) {
   const gridId = useId()
-  const nominalWidth = diameter * pixelsPerMm
-  const left = center - nominalWidth / 2
-  const right = center + nominalWidth / 2
-  const reading = diameter.toFixed(2)
-  const hasSamples = samples.length > 0
-  const frameStatus = !hasSamples ? 'Awaiting samples' : extruding ? 'Sampling' : 'History held'
+  const latest = samples.at(-1)
+  const reading = latest?.diameter.toFixed(3)
+  const largestDiameter = samples.reduce((largest, { diameter }) => Math.max(largest, diameter), 0)
+  // Keep one proportional scale for the whole frame, zooming out only to fit larger readings.
+  const unitsPerMm = largestDiameter * preferredUnitsPerMm > maxLineHeight
+    ? maxLineHeight / largestDiameter : preferredUnitsPerMm
+  const frameStatus = !latest ? 'Awaiting samples' : sampling ? 'Sampling' : 'History held'
 
   return (
     <Panel id="diameter-title" eyebrow="Simulated diameter history" title="Fiber diameter" badge={frameStatus}>
       <div className="diameter-summary">
-        <div className="diameter-value">{reading} <span>mm</span></div>
-        <p>Simulated diameter</p>
+        <div className="diameter-value">{reading ?? '—'} {latest && <span>mm</span>}</div>
+        <p>Latest recorded diameter</p>
       </div>
-      <svg className="camera-frame diameter-observation" viewBox="0 0 500 170" role="img" aria-label={`${frameStatus}. Simulated fiber diameter ${reading} millimeters. ${samples.length} recorded samples, newest at the bottom.`}>
+      <svg className="camera-frame diameter-observation" viewBox="0 0 500 160" role="img" aria-label={latest ? `Simulated diameter from 0 to ${seconds.format(elapsed)} seconds. Taller lines represent larger diameters. Latest recorded diameter ${reading} millimeters.` : frameStatus}>
         <defs>
           <pattern id={gridId} width="20" height="20" patternUnits="userSpaceOnUse">
             <path className="diameter-grid" d="M20 0H0V20" />
           </pattern>
         </defs>
-        <rect width="500" height="170" fill={`url(#${gridId})`} />
-        <line className="diameter-center-guide" x1={center} x2={center} y1="0" y2="170" />
-        {scanRows.map((y) => (
-          <path key={y} className="diameter-scan-tick" d={`M164 ${y}h6M330 ${y}h6`} />
+        <rect width="500" height="160" fill={`url(#${gridId})`} />
+        <line className="diameter-center-guide" x1={left} x2={right} y1={centerY} y2={centerY} />
+        {[left, (left + right) / 2, right].map((x) => (
+          <line key={x} className="diameter-time-guide" x1={x} x2={x} y1="9" y2="151" />
         ))}
-        {samples.map((sample, index) => {
-          const halfWidth = sample.diameter * pixelsPerMm / 2
-          const y = latestRow - (samples.length - 1 - index) * rowSpacing
+        {samples.map((sample) => {
+          const x = left + sample.time / (elapsed || 1) * (right - left)
+          const halfHeight = sample.diameter * unitsPerMm / 2
+          const isLatest = sample === latest
           return (
-            <line key={sample.time} className="diameter-fiber-stroke"
-              x1={center - halfWidth} x2={center + halfWidth}
-              y1={y} y2={y}
-            />
+            <line key={sample.time} className={`diameter-fiber-stroke ${isLatest ? 'diameter-fiber-current' : 'diameter-fiber-history'}`}
+              x1={x} x2={x} y1={centerY - halfHeight} y2={centerY + halfHeight}>
+              <title>{seconds.format(sample.time)} s · {sample.diameter.toFixed(3)} mm</title>
+            </line>
           )
         })}
-        {hasSamples && <path className="diameter-measurement" d={`M${left} 145v9H${right}v-9`} />}
-        <text className="camera-overlay-label" x="18" y="25">SIMULATED</text>
-        {hasSamples && <text className="camera-overlay-label" x="350" y={latestRow + 3}>NEWEST SAMPLE</text>}
       </svg>
-      <p className="help-text">{hasSamples
-        ? `One line per simulated reading (${TICK_MS / 1000} s during extrusion). The bracket marks the latest diameter.`
-        : 'Start simulated extrusion to record diameter readings.'}</p>
+      <div className="diameter-time-axis" aria-hidden="true">
+        <span>0 s</span>
+        <span>{elapsed >= 1 && `${seconds.format(elapsed / 2)} s`}</span>
+        <span>{elapsed > 0 && `${seconds.format(elapsed)} s`}</span>
+      </div>
+      <p className="help-text">{latest
+        ? 'Line height shows diameter over simulated time. The latest reading is highlighted.'
+        : 'Diameter readings require material flow and take-up motion.'}</p>
     </Panel>
   )
 }
